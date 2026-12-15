@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6DA1C0042F00000100A1B2C3 /* AppAttestFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA1C0032F00000100A1B2C3 /* AppAttestFlow.swift */; };
+		6DA1C0022F00000100A1B2C3 /* HTTPResponseInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA1C0012F00000100A1B2C3 /* HTTPResponseInfo.swift */; };
 		6D27309D2D6C78BC0029A7D0 /* RequestConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D27309C2D6C78BC0029A7D0 /* RequestConfiguration.swift */; };
 		6D48BAE82B67BA6300D351F8 /* Requests.docc in Sources */ = {isa = PBXBuildFile; fileRef = 6D48BAE72B67BA6300D351F8 /* Requests.docc */; };
 		6D48BAEE2B67BA6400D351F8 /* Requests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6D48BAE32B67BA6300D351F8 /* Requests.framework */; };
@@ -48,6 +50,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		6DA1C0032F00000100A1B2C3 /* AppAttestFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAttestFlow.swift; sourceTree = "<group>"; };
+		6DA1C0012F00000100A1B2C3 /* HTTPResponseInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPResponseInfo.swift; sourceTree = "<group>"; };
 		6D27309C2D6C78BC0029A7D0 /* RequestConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestConfiguration.swift; sourceTree = "<group>"; };
 		6D48BAE32B67BA6300D351F8 /* Requests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Requests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D48BAE62B67BA6300D351F8 /* Requests.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Requests.h; sourceTree = "<group>"; };
@@ -160,6 +164,7 @@
 				6DC6F3C22B6A4C49002CF2E9 /* AuthenticatorError.swift */,
 				6D27309C2D6C78BC0029A7D0 /* RequestConfiguration.swift */,
 				6D48BB032B67BBE000D351F8 /* ResourceError.swift */,
+				6DA1C0012F00000100A1B2C3 /* HTTPResponseInfo.swift */,
 				6DC6F3C72B6A4D6D002CF2E9 /* AuthenticationEndpoint.swift */,
 				6DC6F3B02B6A480C002CF2E9 /* TokenStore.swift */,
 				6D48BB072B67C29100D351F8 /* DebuggableError.swift */,
@@ -176,6 +181,7 @@
 				6DC6F3C02B6A4BDC002CF2E9 /* RefreshToken.swift */,
 				6DC6F3BC2B6A4B5D002CF2E9 /* ClientCredentials.swift */,
 				6DC6F3BE2B6A4BB5002CF2E9 /* CodeFlow.swift */,
+				6DA1C0032F00000100A1B2C3 /* AppAttestFlow.swift */,
 			);
 			path = AuthFlow;
 			sourceTree = "<group>";
@@ -307,6 +313,8 @@
 				6DC6F3C82B6A4D6D002CF2E9 /* AuthenticationEndpoint.swift in Sources */,
 				6DC6F3AD2B6A4271002CF2E9 /* OAuthToken.swift in Sources */,
 				6D48BB042B67BBE000D351F8 /* ResourceError.swift in Sources */,
+				6DA1C0042F00000100A1B2C3 /* AppAttestFlow.swift in Sources */,
+				6DA1C0022F00000100A1B2C3 /* HTTPResponseInfo.swift in Sources */,
 				6DC6F3C62B6A4D2E002CF2E9 /* ARAuthenticator.swift in Sources */,
 				6DC6F3B72B6A4AAB002CF2E9 /* ARTokenManager.swift in Sources */,
 				6DC6F3B52B6A4A67002CF2E9 /* Dictionary + urlEncoded.swift in Sources */,
@@ -480,7 +488,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
@@ -490,7 +498,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.4.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				PRODUCT_BUNDLE_IDENTIFIER = tech.scytale.requests;
@@ -520,7 +528,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
@@ -530,7 +538,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.4.0;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
 				PRODUCT_BUNDLE_IDENTIFIER = tech.scytale.requests;

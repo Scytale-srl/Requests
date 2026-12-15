@@ -22,7 +22,7 @@ Requests simplifies network operations in iOS and macOS applications by providin
 
 ## Requirements
 
-- iOS 13.0+ / macOS 10.15+
+- iOS 15.0+ / macOS 10.15+
 - Swift 5.5+
 - Xcode 13.0+
 

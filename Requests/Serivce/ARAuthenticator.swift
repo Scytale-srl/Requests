@@ -136,6 +136,10 @@ public actor ARAuthenticator: Authenticator {
         if let refresh = currentToken.refresh_token {
             do {
                 return try await refreshToken(refresh: refresh, clientId: credentials.clientID)
+            } catch let error as ResourceError where error.statusCode == 429 {
+                // Rate limited: asking for a brand-new token straight away
+                // would be an automatic retry against the same limit.
+                throw error
             } catch {
                 return try await newToken(credentials: credentials)
             }

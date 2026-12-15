@@ -42,4 +42,17 @@ public enum ResourceError: Error, LocalizedError {
     public var errorDescription: String? {
         localizedDescription
     }
+
+    /// The HTTP status code carried by `.badResponse` and `.apiError`,
+    /// `nil` for the other cases.
+    public var statusCode: Int? {
+        switch self {
+        case .badResponse(let responseCode, _):
+            return responseCode
+        case .apiError(_, let statusCode):
+            return statusCode
+        case .notHttpResponse, .badURL, .badDataType, .unexpectedError:
+            return nil
+        }
+    }
 }

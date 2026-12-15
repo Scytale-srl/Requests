@@ -52,6 +52,28 @@ public extension Resource where Output: Codable {
         return try await Self.execute(request: request, urlConfiguration: urlConfiguration)
     }
 
+    /// Requests the desired resource and returns it together with the HTTP
+    /// response (status code, headers, raw body).
+    ///
+    /// Behaves like `request(using:)`, except that a non-2xx response throws a
+    /// `ResourceResponseError`, which wraps the `ResourceError` that
+    /// `request(using:)` would throw and adds the response, so headers such as
+    /// `Retry-After` can be read. Transport and decoding errors are thrown
+    /// unchanged.
+    ///
+    /// For an `AuthenticatedResource`, a failure while obtaining the token
+    /// (for example a `429` from the token endpoint) is thrown as the
+    /// authenticator reports it — a plain `ResourceError` without the
+    /// response headers — since the authenticator is shared with
+    /// `request(using:)`, whose error type must not change.
+    func requestWithResponse(using parameter: Input,
+                             userAgent: String = "AuthenticatedRequests iOS",
+                             urlConfiguration: URLSessionConfiguration? = nil) async throws -> ResourceResponse<Output> {
+
+        let request = try await urlRequest(with: parameter, userAgent: userAgent)
+        return try await Self.executeWithResponse(request: request, urlConfiguration: urlConfiguration)
+    }
+
 }
 
 @available(iOS 13.0, *)
@@ -67,14 +89,28 @@ public extension Resource where Output: Codable, Self: AuthenticatedResource {
                  userAgent: String = "AuthenticatedRequests iOS",
                  urlConfiguration: URLSessionConfiguration? = nil) async throws -> Output {
 
+        let request = try await authenticatedURLRequest(with: parameter, userAgent: userAgent)
+        return try await Self.execute(request: request, urlConfiguration: urlConfiguration)
+    }
+
+    /// Authenticated overload of `requestWithResponse(using:)`, resolved
+    /// statically like the authenticated `request(using:)`.
+    func requestWithResponse(using parameter: Input,
+                             userAgent: String = "AuthenticatedRequests iOS",
+                             urlConfiguration: URLSessionConfiguration? = nil) async throws -> ResourceResponse<Output> {
+
+        let request = try await authenticatedURLRequest(with: parameter, userAgent: userAgent)
+        return try await Self.executeWithResponse(request: request, urlConfiguration: urlConfiguration)
+    }
+
+    private func authenticatedURLRequest(with parameter: Input, userAgent: String) async throws -> URLRequest {
         var request = try urlRequest(using: parameter)
         request.setValue(userAgent, forHttpHeaderField: .userAgent)
         let token = try await self.authenticator.validToken()
         request.authenticated(with: token, headerField: self.authHeader)
         request.httpMethod = self.httpMethod.rawValue
         request.debug()
-
-        return try await Self.execute(request: request, urlConfiguration: urlConfiguration)
+        return request
     }
 }
 
@@ -260,6 +296,19 @@ private extension Resource {
     @available(iOS 13.0, *)
     static func execute(request: URLRequest,
                         urlConfiguration: URLSessionConfiguration? = nil) async throws -> Output where Output: Codable {
+        do {
+            return try await executeWithResponse(request: request, urlConfiguration: urlConfiguration).output
+        } catch let error as ResourceResponseError {
+            throw error.resourceError
+        }
+    }
+
+    /// Like `execute(request:urlConfiguration:)`, but returns the HTTP response
+    /// alongside the output and throws `ResourceResponseError` for non-2xx
+    /// responses.
+    @available(iOS 13.0, *)
+    static func executeWithResponse(request: URLRequest,
+                                    urlConfiguration: URLSessionConfiguration? = nil) async throws -> ResourceResponse<Output> where Output: Codable {
         let session = Self.session(urlConfiguration: urlConfiguration)
 
         let (data, response): (Data, URLResponse)
@@ -270,8 +319,8 @@ private extension Resource {
         }
 
         try Task.checkCancellation()
-        try Self.validateResponse(response, data: data)
-        return try Self.decodeData(data: data)
+        let info = try Self.validatedHTTPResponse(response, data: data)
+        return ResourceResponse(output: try Self.decodeData(data: data), response: info)
     }
     
     private func urlRequest(with parameter: Input,
@@ -314,23 +363,41 @@ private extension Resource {
      - Parameter data: The data associated to the URLRequest. It's used to print the optional error message associated with the response code.
      */
     static func validateResponse(_ response: URLResponse, data: Data?) throws {
-        
+        do {
+            _ = try validatedHTTPResponse(response, data: data)
+        } catch let error as ResourceResponseError {
+            throw error.resourceError
+        }
+    }
+
+    /// Same checks as `validateResponse(_:data:)`, but returns the response
+    /// details on success and throws `ResourceResponseError` (carrying them)
+    /// for a non-2xx status code. A non-HTTP response still throws
+    /// `ResourceError.notHttpResponse`.
+    static func validatedHTTPResponse(_ response: URLResponse, data: Data?) throws -> HTTPResponseInfo {
+
         debug(response, data: data)
-        
+
         guard let response = response as? HTTPURLResponse else {
             throw ResourceError.notHttpResponse
         }
-        
+
         print("Status code:", response.statusCode)
-        
+
+        let info = HTTPResponseInfo(response, body: data)
+
         guard (200 ... 299) ~= response.statusCode else { // check for http errors
+            let resourceError: ResourceError
             if let data,
                let debugged = try? JSONDecoder().decode(OutputError.self, from: data) {
-                throw ResourceError.apiError(resultError: debugged, statusCode: response.statusCode)
+                resourceError = .apiError(resultError: debugged, statusCode: response.statusCode)
             } else {
-                throw ResourceError.badResponse(responseCode: response.statusCode, message: "The error has an unexpexted format.")
+                resourceError = .badResponse(responseCode: response.statusCode, message: "The error has an unexpexted format.")
             }
+            throw ResourceResponseError(resourceError: resourceError, response: info)
         }
+
+        return info
     }
     
     static func debug(_ response: URLResponse, data: Data?) {
